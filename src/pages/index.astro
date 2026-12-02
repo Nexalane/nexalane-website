@@ -1,0 +1,6 @@
+---
+import { site } from '../config/business';
+import { pagePath } from '../lib/paths';
+const target = pagePath(site.defaultLanguage);
+---
+<!doctype html><html lang="de"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><meta http-equiv="refresh" content={`0;url=${target}`}/><link rel="canonical" href={target}/><title>Nexalane</title></head><body><p><a href={target}>Weiter zur Website · Continue to website</a></p></body></html>
