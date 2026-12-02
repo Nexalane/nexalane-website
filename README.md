@@ -1,54 +1,63 @@
+![Nexalane Website — localized, static marketing site for Austria, Germany and English-speaking visitors](docs/assets/hero.svg)
+
 # Nexalane Website
 
-German regional sites for Germany (`/de/`) and Austria (`/at/`), plus English (`/en/`), built with Astro and deployed as a static site on GitHub Pages.
+[![Stage: Static site source](docs/assets/status.svg)](docs/maintaining-the-site.md)
 
-## Run locally
+An Astro marketing site for Nexalane Technology Consulting. It explains the consultancy's services and approach, shows illustrative automation workflows, and lets visitors estimate the capacity they might free up by automating routine work.
+
+This checkout generates static HTML for **Austria (`/at/`)**, **Germany (`/de/`)** and **English (`/en/`)**. The root forwards visitors to Austria. There is no application server or database in this repository. The website import does not enable Pages deployment or move the upstream site to a new domain.
+
+- **Content editors:** Start with [Edit a page across regions](docs/maintaining-the-site.md#edit-a-page-across-regions).
+- **Developers and reviewers:** Follow the quickstart and try the calculator and locale-switch checks below.
+- **Launch owners:** Read the [release checklist](docs/maintaining-the-site.md#release-checklist) and [upstream migration notes](docs/migration/README.md).
+
+## Quickstart
+
+Use Node.js **22.23.4 or newer** and npm **9.6.5 or newer** (verified on Node 24.22.1). Run these commands from the repository root:
 
 ```sh
-npm install
+npm ci --include=dev
 npm run dev
 ```
 
-## Build and preview
+Open <http://localhost:4321/at/> or use the port printed by Astro. No environment file, credentials or form activation are needed to browse. DM Sans and Manrope are normally requested from Google Fonts; the page falls back to local fonts if they are unavailable.
+
+To test the production output, stop the development server and run:
 
 ```sh
-npm run build
-npm run preview
+npm run build       # Type-check, then write static files to dist/
+npm run preview     # Serve those files locally
 ```
 
-The production site is generated in `dist/`. GitHub Actions deploys every push to `main`; no manual build or upload is needed after the initial setup. In GitHub, choose **Settings → Pages → Build and deployment → GitHub Actions**.
+A complete build reports **22 pages**: the root forwarding page and seven pages in each of the three locales. Run `npm run check` for diagnostics without building. The build also writes `sitemap.xml`; use a [synthetic canonical origin](docs/maintaining-the-site.md#check-canonical-metadata-locally) to test its URL entries.
 
-### Current Pages URL
+### Try two five-minute checks
 
-The repository is named `nexalane`, so the current GitHub Pages project path is `https://minh-vuong.de/nexalane/` (Austria: `/at/`, Germany: `/de/`). After registering `nexalanetech.com`, assign it to this repository under **Settings → Pages → Custom domain** and set the `SITE_URL` Actions variable to `https://nexalanetech.com`. The final locale URLs will then be `https://nexalanetech.com/at/` and `https://nexalanetech.com/de/` without a repository subpath.
+1. **Check a translated route.** Open <http://localhost:4321/en/solutions/> and choose **AT** in the header (inside the menu on narrow screens). You should land on `/at/loesungen/`, not the Austrian home page. The examples describe possible workflows, not customer projects or measured results.
+2. **Check the capacity estimate.** On <http://localhost:4321/en/>, set **4 hours**, **3 people**, **€50/hour** and **50%** potentially automatable. Expect **6 hours/week**, **312 hours/year** and **€15,600/year**, based on 52 weeks. The estimate updates in the browser and is not a guaranteed saving. Do not submit the contact form as a smoke test: its delivery target is external.
 
-### Custom domain
+## How the site fits together
 
-1. Register `nexalanetech.com` with a domain registrar.
-2. When the domain is registered and DNS can be changed, open **Settings → Pages → Custom domain** and enter `nexalanetech.com`.
-3. At the registrar, point DNS to GitHub Pages using the records shown in [GitHub's custom domain guide](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site).
-4. In **Settings → Secrets and variables → Actions → Variables**, create `SITE_URL` with `https://nexalanetech.com`.
-5. Wait for DNS and certificate setup, then enable **Enforce HTTPS** in Pages settings.
+![Static site flow: locale copy and Astro routes feed a shared layout; the build writes localized pages and metadata; browsing and the calculator work locally, while explicit contact submissions go to an external processor](docs/assets/site-flow.svg)
 
-## Before launch
+1. [Page copy and localized slugs](src/content/pages.ts) and [business configuration](src/config/business.ts) supply the locale routes. [Route generation](src/pages) creates the home and detail pages; [path helpers](src/lib/paths.ts) keep navigation and language links on the corresponding page.
+2. [SiteLayout](src/layouts/SiteLayout.astro) supplies shared navigation, footer and metadata. The [sitemap route](src/pages/sitemap.xml.ts) lists the locale URLs when a site origin is configured. `astro build` writes the pages and web assets to `dist/`.
+3. The browser handles navigation and [calculator updates](src/components/SavingsCalculator.astro). On a contact page, the [form](src/components/ContactForm.astro) posts only after a visitor submits it, using FormSubmit rather than an Astro backend.
 
-- Enter the correct legal provider name, full service address, and any applicable company register, VAT, chamber, and authority details in `src/config/business.ts`.
-- Confirm that `info@minh-vuong.de` and `+49 1577 7240356` are the right public contact details for Nexalane. The form currently delivers to that configured inbox.
-- Set the `SITE_URL` Actions variable to the final canonical origin when using a custom domain. Without it, GitHub Pages builds derive the Pages origin from the repository name.
-- After publishing, verify the canonical URLs and submit `/sitemap.xml` in Google Search Console.
-- Decide whether to self-host the Google Fonts files as part of the privacy and performance review.
-- The contact form sends submissions through FormSubmit to `info@minh-vuong.de`. On the first real submission, complete the activation step sent to that inbox. FormSubmit keeps submission data for 30 days; reflect the selected service and data handling in the site's privacy information before launch.
-- The Solutions page presents practical solution concepts, not customer references or measured results. Publish customer names, quotes or outcomes only after verification and permission.
+## Local preview
 
-## Project map
+![Desktop layout of the English homepage hero: the marketing headline sits beside an illustrative workflow-status panel](docs/assets/home-desktop.jpg)
 
-- `src/content/pages.ts` — Germany, Austria, and English page copy
-- `src/config/business.ts` — brand, contact, and legal details
-- `src/layouts/SiteLayout.astro` — shared metadata, language links, navigation, and footer
-- `src/pages/` — page routes and generated sitemap
-- `src/components/FlowVisual.astro` — workflow and system diagrams
-- `src/components/ExampleProjects.astro` — common business tasks and solution concepts
-- `src/components/PracticalProjects.astro` — practical invoice, quote and expense workflow concepts
-- `src/components/ContactForm.astro` — on-page contact form and FormSubmit delivery
-- `src/components/SavingsCalculator.astro` — editable estimate of annual capacity value
-- `public/` — brand assets and crawler rules
+[Mobile homepage hero, captured at 390 px viewport width](docs/assets/home-mobile.jpg) · [Capture notes](docs/maintaining-the-site.md#preview-evidence)
+
+Both captures show the English homepage hero from a local build, without the site header. They are not live-site screenshots. The separate [website mark change in PR #1](https://github.com/Nexalane/nexalane-website/pull/1) is not part of this documentation.
+
+## Troubleshooting
+
+| Symptom | What to check |
+| --- | --- |
+| Astro offers to install the type-checker | Check your Node and npm versions, then run `npm ci --include=dev`. A production-only install omits `@astrojs/check`; an otherwise successful static build is not proof the checker ran. |
+| Edited copy does not show up | Confirm you are in the intended region. `npm run preview` serves the last build, so rebuild after editing (or use `npm run dev`). |
+| Local sitemap has no URLs | The default local build has no site origin; [build with a synthetic `SITE_URL`](docs/maintaining-the-site.md#check-canonical-metadata-locally). |
+| Pages-style metadata repeats the repository path | This is a known mismatch in the current import's shared layout under a non-root base. See the [subpath caveat](docs/maintaining-the-site.md#hosting-and-base-paths) before choosing a hosting configuration. |
